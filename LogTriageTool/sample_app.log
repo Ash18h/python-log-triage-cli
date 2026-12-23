@@ -1,0 +1,5 @@
+2026-12-21 09:12:04 INFO  corr_id=9f31a2 GET /api/invoices 200 OK
+2026-12-21 09:14:19 ERROR corr_id=4b88c1 POST /api/payments 500 System.IO.FileLoadException: Assembly mismatch
+2026-12-21 09:15:02 WARN  corr_id=7a12d9 GET /api/customers 429 Too Many Requests
+2026-12-21 09:18:45 ERROR corr_id=2e90f4 GET /api/reports 500 Timeout expired while executing stored procedure
+2026-12-21 09:20:11 ERROR corr_id=8c44b0 POST /api/payments 500 System.IO.FileLoadException: Assembly mismatch
