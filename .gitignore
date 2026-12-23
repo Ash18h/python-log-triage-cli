@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.vs/
+*.csv
+!sample_app.log
+
