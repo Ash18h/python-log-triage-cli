@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-compatibility:
+    name: Windows / Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check Python version
+        run: python --version
+
+      - name: Run CLI smoke tests
+        run: |
+          python LogTriageTool/LogTriageTool.py LogTriageTool/sample_iis_u_ex.log LogTriageTool/sample_httperr.log --output ci_merged.csv
+          python LogTriageTool/LogTriageTool.py LogTriageTool/sample_iis_u_ex.log LogTriageTool/sample_httperr.log --status 500.19,503 --output ci_filtered.csv
+          python LogTriageTool/LogTriageTool.py LogTriageTool/sample_httperr.log --include-non-http --output ci_httperr.csv
+
+      - name: Verify CSV outputs
+        shell: python
+        run: |
+          import csv
+          from pathlib import Path
+          import sys
+
+          print(f"Validating outputs on Python {sys.version.split()[0]}")
+
+          with Path("ci_merged.csv").open(encoding="utf-8") as f:
+              merged = list(csv.DictReader(f))
+          assert len(merged) == 10, f"Expected 10 merged rows, got {len(merged)}"
+          assert {r["log_source"] for r in merged} == {"IIS-W3SVC", "HTTPERR"}
+          assert all(r["probable_cause"] and r["next_investigation_step"] for r in merged)
+          timestamps = [r["timestamp_utc"] for r in merged]
+          assert timestamps == sorted(timestamps), "Merged rows are not sorted chronologically"
+
+          with Path("ci_filtered.csv").open(encoding="utf-8") as f:
+              filtered = list(csv.DictReader(f))
+          assert len(filtered) == 4, f"Expected 4 filtered rows, got {len(filtered)}"
+
+          with Path("ci_httperr.csv").open(encoding="utf-8") as f:
+              httperr = list(csv.DictReader(f))
+          assert len(httperr) == 5, f"Expected 5 HTTPERR rows, got {len(httperr)}"
+
+          print("All CI assertions passed.")

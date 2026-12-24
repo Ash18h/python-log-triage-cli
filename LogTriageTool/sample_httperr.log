@@ -1,0 +1,9 @@
+#Software: Microsoft HTTP API 2.0
+#Version: 1.0
+#Date: 2026-12-24 09:10:40
+#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri streamid sc-status s-siteid s-reason s-queuename
+2026-12-24 09:10:40 198.51.100.10 51204 10.0.1.60 443 - - - - - - Timer_ConnectionIdle -
+2026-12-24 09:11:50 198.51.100.77 54312 10.0.1.60 443 HTTP/1.1 GET /api/v1/invoices - 400 - FieldLength -
+2026-12-24 09:16:14 198.51.100.52 54890 10.0.1.60 443 HTTP/1.1 POST /api/v1/payments - 503 60 Connection_Abandoned_By_AppPool PaymentsApiPool
+2026-12-24 09:16:45 198.51.100.52 54901 10.0.1.60 443 HTTP/1.1 POST /api/v1/payments - 503 60 AppOffline PaymentsApiPool
+2026-12-24 09:17:20 198.51.100.60 55108 10.0.1.60 443 HTTP/1.1 GET /api/v1/reports/ledger - 503 60 QueueFull PaymentsApiPool
