@@ -1,0 +1,12 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Date: 2026-12-24 09:10:05
+#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken
+2026-12-24 09:10:05 10.0.1.60 GET /api/v1/health - 443 - 198.51.100.10 Azure-HealthProbe/1.0 - 200 0 0 18
+2026-12-24 09:11:14 10.0.1.60 GET /api/v1/invoices client=acme_uk 443 acme\svc_sync 198.51.100.24 PostmanRuntime/7.43.0 - 401 1 1326 22
+2026-12-24 09:12:08 10.0.1.60 GET /reports/monthly/export.pdf - 443 CONTOSO\j.smith 198.51.100.31 Mozilla/5.0+(Windows+NT+10.0) https://portal.example.com/reports 401 3 5 14
+2026-12-24 09:13:22 10.0.1.60 GET /api/v1/files/invoice+2026.pdf - 443 - 198.51.100.45 Mozilla/5.0+(Windows+NT+10.0) - 404 11 0 9
+2026-12-24 09:14:40 10.0.1.60 POST /api/v1/payments - 443 - 198.51.100.52 PaymentsClient/2.1 - 500 19 50 11
+2026-12-24 09:15:30 10.0.1.60 GET /api/v1/reports/ledger year=2026 443 - 198.51.100.60 Mozilla/5.0+(Windows+NT+10.0) https://portal.example.com/ledger 500 0 0 30018
+2026-12-24 09:16:12 10.0.1.60 POST /api/v1/payments - 443 - 198.51.100.52 PaymentsClient/2.1 - 502 5 0 45
+2026-12-24 09:19:02 10.0.1.60 GET /api/v1/health - 443 - 198.51.100.10 Azure-HealthProbe/1.0 - 200 0 0 21

@@ -39,7 +39,8 @@
     </Interpreter>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="sample_app.log" />
+    <Content Include="sample_httperr.log" />
+    <Content Include="sample_iis_u_ex.log" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
