@@ -1,5 +1,8 @@
-2026-12-21 09:12:04 INFO  corr_id=9f31a2 GET /api/invoices 200 OK
-2026-12-21 09:14:19 ERROR corr_id=4b88c1 POST /api/payments 500 System.IO.FileLoadException: Assembly mismatch
-2026-12-21 09:15:02 WARN  corr_id=7a12d9 GET /api/customers 429 Too Many Requests
-2026-12-21 09:18:45 ERROR corr_id=2e90f4 GET /api/reports 500 Timeout expired while executing stored procedure
-2026-12-21 09:20:11 ERROR corr_id=8c44b0 POST /api/payments 500 System.IO.FileLoadException: Assembly mismatch
+2026-12-21 09:12:04 INFO  corr_id=9f31a2 tenant_id=acme_uk GET /api/invoices 200 duration_ms=42 OK
+2026-12-21 09:13:11 WARN  corr_id=3d77e8 tenant_id=northstar GET /api/orders 401 duration_ms=15 Unauthorized: Invalid bearer token
+2026-12-21 09:14:19 ERROR corr_id=4b88c1 tenant_id=acme_uk POST /api/payments 500 duration_ms=28 System.IO.FileLoadException: Assembly mismatch
+2026-12-21 09:15:02 WARN  corr_id=7a12d9 tenant_id=globex GET /api/customers 429 duration_ms=11 Too Many Requests
+2026-12-21 09:16:30 WARN  corr_id=6c19f2 tenant_id=acme_uk GET /api/invoices/999 404 duration_ms=19 Resource not found
+2026-12-21 09:18:45 ERROR corr_id=2e90f4 tenant_id=northstar GET /api/reports 500 duration_ms=30012 Timeout expired while executing stored procedure
+2026-12-21 09:20:11 ERROR corr_id=8c44b0 tenant_id=globex POST /api/payments 500 duration_ms=31 System.IO.FileLoadException: Assembly mismatch
+2026-12-21 09:22:05 ERROR corr_id=5f11a9 tenant_id=acme_uk GET /api/reports 503 duration_ms=5004 Service Unavailable: Upstream gateway timeout
