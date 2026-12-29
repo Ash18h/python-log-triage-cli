@@ -60,3 +60,10 @@ py LogTriageTool.py --help
 | `duration_ms` | IIS `time-taken` in milliseconds (`N/A` for `HTTPERR`) |
 | `probable_cause` | Built-in diagnostic explanation for the substatus or `HTTP.sys` reason |
 | `next_investigation_step` | Practical next check (Event Viewer, NTFS ACLs, `web.config`, `stdout`/App Insights) |
+
+## Output and Data Handling
+
+- CSV files are written as plain UTF-8 without a BOM. If a Windows Excel double-click open displays text with the wrong encoding, import the file using **Data -> From Text/CSV -> 65001: Unicode (UTF-8)**.
+- Input lines are streamed, but matching error rows are held in memory for chronological sorting across files; memory use therefore scales with the number of matching rows in very large logs.
+- CSV exports retain raw `client_ip` and `username` values, including `DOMAIN\user` names. Review and redact data before sharing reports or sending them to external LLMs; downstream regex redaction may not recognize every account-name format.
+- Text fields beginning with spreadsheet formula characters are neutralized in CSV output. The tool also refuses to overwrite an input log and validates every `--status` filter token. Run the offline tests with `python -m unittest -v test_log_triage_tool`.

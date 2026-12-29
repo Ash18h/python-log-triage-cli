@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+import os
 from pathlib import Path
+import re
 import sys
 
 MIN_PYTHON = (3, 8)
@@ -35,7 +37,7 @@ CSV_FIELDNAMES = [
 WIN32_STATUS_NOTES = {
     "2": "File not found",
     "5": "Access denied",
-    "50": "Unsupported or invalid config",
+    "50": "ERROR_NOT_SUPPORTED (operation not supported)",
     "64": "Client disconnected",
     "121": "Semaphore timeout expired",
     "995": "I/O operation aborted",
@@ -78,8 +80,8 @@ IIS_DIAGNOSIS = {
         "Check IIS MIME Types and Handler Mappings for the requested file extension",
     ),
     "404.11": (
-        "Request Filtering blocked URL containing a double escape sequence (e.g. '+' in path)",
-        "Review IIS Request Filtering (allowDoubleEscaping) or sanitise the URL path",
+        "Request Filtering blocked a double-escaped URL sequence (e.g. %2520); literal '+' in a path is also commonly blocked when allowDoubleEscaping is disabled",
+        "Review IIS Request Filtering and allowDoubleEscaping settings for the requested URL",
     ),
     "404.13": (
         "Content length exceeded IIS Request Filtering maxAllowedContentLength",
@@ -103,7 +105,7 @@ IIS_DIAGNOSIS = {
     ),
     "500.19": (
         "Invalid or unreadable IIS configuration (web.config syntax, locked section, or missing module)",
-        "Validate web.config XML, check sc-win32-status, NTFS ACLs on web.config, and installed IIS/ASP.NET modules",
+        "Validate web.config XML and ACLs; sc-win32-status 50 typically indicates a missing/unsupported IIS module, feature, or configuration element",
     ),
     "500.30": (
         "ASP.NET Core in-process app failed to start (ANCM Startup Failure)",
@@ -238,6 +240,27 @@ def parse_args():
         help="Also include HTTPERR entries with no HTTP status code (e.g. Timer_ConnectionIdle)",
     )
     return parser.parse_args()
+
+
+def validate_status_filter(status_filter: str) -> None:
+    """Reject empty or unsupported HTTP status filter tokens."""
+    tokens = [token.strip().lower() for token in status_filter.split(",")]
+    if not tokens or any(not token for token in tokens):
+        raise ValueError("--status must contain one or more non-empty comma-separated tokens")
+
+    supported = re.compile(r"(?:errors|4xx|5xx|\d{3}(?:\.\d+)?)\Z")
+    for token in tokens:
+        if not supported.fullmatch(token):
+            raise ValueError(f"Unsupported --status token: {token!r}")
+
+
+def output_matches_input(output_path: Path, input_files: list[Path]) -> bool:
+    """Compare resolved, normalized paths to protect input logs from overwrite."""
+    normalized_output = os.path.normcase(str(output_path.resolve()))
+    return any(
+        normalized_output == os.path.normcase(str(input_path.resolve()))
+        for input_path in input_files
+    )
 
 
 def clean_value(value: str | None) -> str:
@@ -471,12 +494,32 @@ def parse_w3c_file(
     return rows, found_fields_header
 
 
+def neutralize_csv_value(field_name: str, value: str | int) -> str | int:
+    """Prefix formula-like text while preserving numeric values and their fields."""
+    if not isinstance(value, str):
+        return value
+
+    if field_name in {"line_number", "duration_ms"}:
+        try:
+            float(value)
+            return value
+        except ValueError:
+            pass
+
+    if value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
 def write_report(rows: list[dict[str, str | int]], output_path: Path) -> None:
     """Write merged triage rows to a single CSV report."""
     with output_path.open("w", newline="", encoding="utf-8") as report_file:
         writer = csv.DictWriter(report_file, fieldnames=CSV_FIELDNAMES)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(
+            {key: neutralize_csv_value(key, value) for key, value in row.items()}
+            for row in rows
+        )
 
 
 def main() -> int:
@@ -484,10 +527,18 @@ def main() -> int:
     args = parse_args()
 
     try:
+        validate_status_filter(args.status)
         log_files = expand_inputs(args.inputs)
         if not log_files:
             print("No .log files found in the specified path(s).", file=sys.stderr)
             return 1
+
+        if output_matches_input(args.output, log_files):
+            print(
+                f"Error: output path '{args.output}' matches an input log; refusing to overwrite it.",
+                file=sys.stderr,
+            )
+            return 2
 
         all_rows: list[dict[str, str | int]] = []
         for log_file in log_files:
@@ -541,6 +592,9 @@ def main() -> int:
     except OSError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
